@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>As You Really Are · Film notes by Ryan Allen</title>
-<meta name="description" content="Follow the mirage on the road into Bach’s music, the blind spot and four mirrors. Read the notes and sources for Ryan Allen’s film As You Really Are.">
+<title>As You Really Are · A film by Ryan Allen</title>
+<meta name="description" content="Follow the mirage on the road into Bach’s music, the blind spot and four mirrors. Watch Ryan Allen’s As You Really Are and read the notes and sources.">
 <link rel="canonical" href="https://ryanallen.com/as-you-really-are/">
 <meta property="og:title" content="As You Really Are · Film notes">
 <meta property="og:description" content="Where the images in the film come from, scene by scene.">
@@ -12,13 +12,15 @@
 <meta property="og:url" content="https://ryanallen.com/as-you-really-are/">
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" href="/media/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="notes.css?v=film">
 </head>
 <body id="top">
-<header class="bar"><a href="/">Ryan Allen</a><nav><a href="#notes">Notes</a><a href="#search">Search</a></nav></header>
-<div class="hero">
+<header class="bar"><a href="/">Ryan Allen</a><nav><a href="#film">Film</a><a href="#notes">Notes</a><a href="#search">Search</a></nav></header>
+<div class="hero" id="film">
 <img src="media/road.webp" width="1280" height="720" alt="A mirage across the road beneath the sun" fetchpriority="high">
-<div><h1>As You Really Are</h1><p class="caps">Film notes &amp; sources</p></div>
+<div><h1>As You Really Are</h1><p class="caps">A film by Ryan Allen · 17 min</p>
+<p id="release">On YouTube <time datetime="2026-12-14T06:30:00-07:00">Dec 14 at 6:30 am Arizona time</time></p>
+<a id="watch" href="https://youtu.be/5uVWJ4VYnQ0" hidden><span aria-hidden="true">▶</span> Watch the film</a></div>
 </div>
 <main>
 <div class="index" id="notes">
@@ -268,6 +270,25 @@
 </main>
 <footer><a href="/">Ryan Allen</a><a href="/the-point-at-infinity/">The Point at Infinity ↗</a><a href="#top">Back to top ↑</a></footer>
 <script>
+const release = document.querySelector('#release'), watch = document.querySelector('#watch')
+const premiere = Date.parse(release.querySelector('time').dateTime)
+const localTime = new Intl.DateTimeFormat(undefined, {weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
+release.querySelector('time').textContent = localTime.format(premiere)
+function filmStatus(){
+  const live = Date.now() >= premiere
+  release.hidden = live
+  watch.hidden = !live
+  if (!live) setTimeout(filmStatus, Math.min(86400000, premiere - Date.now() + 50))
+}
+filmStatus()
+watch.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return
+  event.preventDefault()
+  const hero = document.querySelector('#film')
+  hero.innerHTML = '<iframe title="As You Really Are" src="https://www.youtube-nocookie.com/embed/5uVWJ4VYnQ0?autoplay=1&amp;rel=0" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="external" href="https://youtu.be/5uVWJ4VYnQ0">Watch on YouTube ↗</a>'
+  hero.classList.add('playing')
+  hero.querySelector('iframe').focus()
+})
 const field = document.querySelector('#search'), result = document.querySelector('#result')
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'')
 function filterNotes(){
