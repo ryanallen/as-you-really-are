@@ -12,10 +12,10 @@
 <meta property="og:url" content="https://ryanallen.com/as-you-really-are/">
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" href="/media/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="notes.css?v=film">
+<link rel="stylesheet" href="notes.css?v=shorts">
 </head>
 <body id="top">
-<header class="bar"><a href="/">Ryan Allen</a><nav><a href="#film">Film</a><a href="#notes">Notes</a><a href="#search">Search</a></nav></header>
+<header class="bar"><a href="/">Ryan Allen</a><nav><a href="#film">Film</a><a href="#shorts">Shorts</a><a href="#notes">Notes</a><a href="#search">Search</a></nav></header>
 <div class="hero" id="film">
 <img src="media/road.webp" width="1280" height="720" alt="A mirage across the road beneath the sun" fetchpriority="high">
 <div><h1>As You Really Are</h1><p class="caps">A film by Ryan Allen · 17 min</p>
@@ -23,6 +23,18 @@
 <a id="watch" href="https://youtu.be/5uVWJ4VYnQ0" hidden><span aria-hidden="true">▶</span> Watch the film</a></div>
 </div>
 <main>
+<div id="shorts" role="region" aria-labelledby="shorts-title">
+  <div class="shorts-head">
+    <div><h2 id="shorts-title">Thirty Shorts</h2><p>One a day, from the mirage on the road to Indra’s net.</p></div>
+    <div id="upcoming"><p class="caps" id="next-label">Up next</p><p id="next-title"></p><time id="next-time"></time></div>
+  </div>
+  <ol id="reel" aria-label="Shorts in release order" tabindex="0"></ol>
+  <div class="reel-controls">
+    <a id="playlist" href="https://www.youtube.com/playlist?list=PLehc181eLcgA" hidden>Watch the playlist on YouTube ↗</a>
+    <button type="button" aria-label="Previous Shorts" id="prev">←</button>
+    <button type="button" aria-label="Next Shorts" id="next">→</button>
+  </div>
+</div>
 <div class="index" id="notes">
 <div class="tools"><h2>Inside the film</h2><input id="search" type="search" aria-label="Search notes and sources" placeholder="Search notes and sources"></div>
 <nav class="chapters" aria-label="Chapters">
@@ -289,6 +301,92 @@ watch.addEventListener('click', event => {
   hero.classList.add('playing')
   hero.querySelector('iframe').focus()
 })
+const shorts = [["r5wYLUHcitk","That water on the road is the sky"],
+  ["lTid3-enC64","Your brain fills in your blind spot"],
+  ["K3Dm8l0RbwA","The yellow is made in you"],
+  ["AUCIc1ViOeE","How your brain makes \"I\""],
+  ["yBpOowtFdes","You are made of stars"],
+  ["RK3N57nOS-0","A proton is mostly what happens between its parts"],
+  ["cziLkdKf-Fo","Snake or rope?"],
+  ["0cDNc_SUCRo","Watch how the \"I\" shows up"],
+  ["BLb-yOZ5Gjs","330 billion of your cells, every day"],
+  ["nGdKIgXaJf8","Is it still the same house?"],
+  ["DbHteQXn3Ds","How stress is made"],
+  ["ANshL1mEqik","You’ve never touched the world directly"],
+  ["g0UFUD5tQGQ","Point a camera at its own screen"],
+  ["Ew0uPIpbU4A","The staircase that goes up forever"],
+  ["lA72p14MuWs","Bach's canon that rises forever"],
+  ["Zb711eenxOk","Your body is foam on a river"],
+  ["0n4ERP9mlOY","Your brain is like millions of marbles"],
+  ["xMGH6msZhDM","The description builds the builder"],
+  ["1KTp44YIBP4","This sentence is made of this sentence"],
+  ["H0GwFsyIHuw","The \"I\" is a mirage that can see itself"],
+  ["ts4AzS2cFpI","Where is the self?"],
+  ["vfTmrPi9MwU","Empty doesn't mean nothing"],
+  ["dfs2RRmJV_Y","Every family tree runs into every other"],
+  ["IS4zzgydv4Y","Look for whoever's looking"],
+  ["s0JPa2n_g24","Drink mirages if you thirst"],
+  ["VMjZDcjTty8","Golden-Angle Sunflower Spiral"],
+  ["nZNVp8f742w","Every Circle Linked"],
+  ["isnw4_yyVTs","Lotus on Still Water"],
+  ["V-T9VXY91do","The Turning Wheel"],
+  ["_pTa4d9JPf8","Indra’s Net"]]
+const reel = document.querySelector('#reel'), playlist = document.querySelector('#playlist')
+const prev = document.querySelector('#prev'), next = document.querySelector('#next')
+const upcoming = document.querySelector('#upcoming'), nextTime = document.querySelector('#next-time')
+const day = 86400000
+const shortDate = new Intl.DateTimeFormat(undefined, {month:'short',day:'numeric'})
+const releases = shorts.map(([id,title],i) => {
+  const at = premiere + (i+1)*day
+  const number = String(i+1).padStart(2,'0')
+  const li = document.createElement('li')
+  li.innerHTML = `<a><img alt="" loading="lazy" width="450" height="800" src="media/short-${number}.webp"><span class="slot"><span>${number}</span><time datetime="${new Date(at).toISOString()}"></time></span><span class="caption"></span></a>`
+  const link = li.querySelector('a'), status = li.querySelector('time')
+  li.querySelector('.caption').textContent = title
+  status.textContent = shortDate.format(at)
+  status.title = localTime.format(at)
+  reel.append(li)
+  return {at,id,title,link,status}
+})
+let timer
+function releaseStatus(){
+  clearTimeout(timer)
+  const now = Date.now()
+  const due = releases.find(item => item.at > now)
+  for (const {at,id,link,status} of releases){
+    if (at <= now && id && !link.hasAttribute('href')){
+      link.href = 'https://www.youtube.com/shorts/'+id
+      status.textContent = 'Out now'
+    }
+  }
+  playlist.hidden = now < releases[0].at
+  upcoming.hidden = !due
+  if (due){
+    document.querySelector('#next-title').textContent = due.title
+    nextTime.dateTime = new Date(due.at).toISOString()
+    nextTime.textContent = localTime.format(due.at)
+    timer = setTimeout(releaseStatus, Math.min(day, due.at-now+50))
+  }
+}
+function controls(){
+  prev.disabled = reel.scrollLeft < 2
+  next.disabled = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 2
+}
+function slide(direction){
+  const step = reel.children[1].offsetLeft - reel.firstElementChild.offsetLeft
+  reel.scrollBy({left:direction * step * Math.max(1, Math.floor((reel.clientWidth+16)/step))})
+}
+prev.onclick = () => slide(-1)
+next.onclick = () => slide(1)
+reel.addEventListener('scroll', controls, {passive:true})
+window.addEventListener('resize', controls)
+document.addEventListener('visibilitychange', releaseStatus)
+releaseStatus()
+const releasedCount = releases.filter(({link}) => link.hasAttribute('href')).length
+if (releasedCount > 1 && releasedCount < releases.length) {
+  reel.scrollTo({left:reel.children[releasedCount-1].offsetLeft-reel.children[0].offsetLeft,behavior:'instant'})
+}
+controls()
 const field = document.querySelector('#search'), result = document.querySelector('#result')
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'')
 function filterNotes(){
