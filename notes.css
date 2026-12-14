@@ -32,6 +32,7 @@ h2{font-size:clamp(32px,3.2vw,46px);margin:.8rem 0}
 h3{font-size:clamp(25px,2.1vw,31px);margin:0}
 h3 a{display:flex;align-items:baseline;gap:1.25rem}
 article{padding:2.1rem 0;border-top:1px solid var(--rule)}
+article img{display:block;width:100%;height:auto;margin:1.4rem 0}
 article:first-of-type{padding-top:0;border:0}
 article:last-child{padding-bottom:0}
 p{margin:1rem 0;text-wrap:pretty}
